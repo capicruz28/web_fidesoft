@@ -69,6 +69,30 @@ export const administrationNavItems: SidebarMenuItem[] = [
     orden: 4,
   },
   {
+    menu_id: 'cliente_management',
+    nombre: 'Gestión de Clientes',
+    ruta: '/clientes',
+    icono: 'Building2',
+    children: [],
+    es_activo: true,
+    padre_menu_id: null,
+    area_id: null,
+    area_nombre: null,
+    orden: 5,
+  },
+  {
+    menu_id: 'app_management',
+    nombre: 'Aplicaciones',
+    ruta: '/aplicaciones',
+    icono: 'Smartphone',
+    children: [],
+    es_activo: true,
+    padre_menu_id: null,
+    area_id: null,
+    area_nombre: null,
+    orden: 6,
+  },
+  {
     menu_id: 'vacaciones_admin', // <-- menu_id ahora es string
     nombre: 'Vacaciones y Permisos',
     ruta: '/admin/vacaciones',
@@ -78,7 +102,7 @@ export const administrationNavItems: SidebarMenuItem[] = [
     padre_menu_id: null,
     area_id: null,
     area_nombre: null,
-    orden: 5,
+    orden: 7,
     requiredRole: 'SuperAdministrador', // Solo visible para SuperAdministrador
   },
 ];

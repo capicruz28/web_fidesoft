@@ -21,6 +21,39 @@ interface AuthContextType {
 }
 
 const initialAuth: AuthState = { user: null, token: null };
+const AUTH_STORAGE_KEY = 'fidesoft_auth_v1';
+const TOKEN_STORAGE_KEY = 'fidesoft_token_v1';
+
+const safeJsonParse = <T,>(value: string | null): T | null => {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return null;
+  }
+};
+
+const persistAuth = (next: AuthState) => {
+  try {
+    if (next.token) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, next.token);
+    } else {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignorar (modo privado / storage bloqueado)
+  }
+};
+
+const clearPersistedAuth = () => {
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignorar
+  }
+};
 
 const AuthContext = createContext<AuthContextType>({
   auth: initialAuth,
@@ -107,6 +140,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             // ✅ Actualizar estado Y ref inmediatamente
             setAuth((prev) => ({ ...prev, token: newToken }));
             authRef.current = { ...authRef.current, token: newToken };
+            persistAuth({ ...authRef.current, token: newToken });
 
             // ✅ Reintentar petición original con nuevo token
             const headers = (original.headers ?? {}) as AxiosRequestHeaders;
@@ -156,11 +190,34 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const newAuth = { token: newToken, user: meResp.data };
         setAuth(newAuth);
         authRef.current = newAuth;
+        persistAuth(newAuth);
       } catch (error) {
+        // Fallback: restaurar desde storage (por si el refresh-cookie no existe o expiró)
+        try {
+          const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+          const storedAuth = safeJsonParse<AuthState>(localStorage.getItem(AUTH_STORAGE_KEY));
+          const tokenToUse = storedAuth?.token || storedToken;
+
+          if (tokenToUse) {
+            const meResp = await api.get<UserData>('/auth/me/', {
+              headers: { Authorization: `Bearer ${tokenToUse}` },
+            });
+            if (cancelled) return;
+            const newAuth = { token: tokenToUse, user: meResp.data };
+            setAuth(newAuth);
+            authRef.current = newAuth;
+            persistAuth(newAuth);
+            return;
+          }
+        } catch (fallbackError) {
+          console.log('Bootstrap fallback failed:', fallbackError);
+        }
+
         console.log('Bootstrap failed (no session found):', error);
         if (!cancelled) {
           setAuth(initialAuth);
           authRef.current = initialAuth;
+          clearPersistedAuth();
         }
       } finally {
         if (!cancelled) {
@@ -178,11 +235,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!response?.access_token || !response?.user_data) {
       setAuth(initialAuth);
       authRef.current = initialAuth;
+      clearPersistedAuth();
       return null;
     }
     const newAuth = { token: response.access_token, user: response.user_data };
     setAuth(newAuth);
     authRef.current = newAuth; // ✅ Actualizar ref también
+    persistAuth(newAuth);
     return response.user_data;
   };
 
@@ -194,6 +253,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } finally {
       setAuth(initialAuth);
       authRef.current = initialAuth; // ✅ Limpiar ref también
+      clearPersistedAuth();
     }
   };
 

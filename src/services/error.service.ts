@@ -8,6 +8,18 @@ interface FastAPIErrorDetail {
 }
 
 export const getErrorMessage = (error: unknown): ApiError => {
+  // Si ya viene normalizado desde otro lugar, no reprocesar.
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error &&
+    typeof (error as any).message === 'string' &&
+    'status' in error &&
+    typeof (error as any).status === 'number'
+  ) {
+    return error as ApiError;
+  }
+
   // Primero, verificar si es un error de Axios
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<FastAPIErrorDetail>; // Tipar la data esperada

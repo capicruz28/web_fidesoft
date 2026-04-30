@@ -29,6 +29,8 @@ import RoleManagementPage from './pages/admin/RoleManagementPage'; // Ajusta rut
 import AreaManagementPage from './pages/admin/AreaManagementPage';
 import MenuManagementPage from './pages/admin/MenuManagementPage';
 import VacacionesAdminPage from './pages/admin/vacaciones/VacacionesAdminPage';
+import ClientesManagementPage from './pages/admin/ClientesManagementPage';
+import AplicacionesManagementPage from './pages/admin/AplicacionesManagementPage';
 // ... (importa otras páginas de admin si las tienes) ...
 import AutorizacionPage from './pages/AutorizacionPage';
 import FinalizarTareoPage from './pages/FinalizarTareoPage';
@@ -63,6 +65,22 @@ function App() {
                   <Route path="autorizacion" element={<AutorizacionPage />} />
                   <Route path="reportedestajo" element={<ReporteAutorizacionPage />} />
                   <Route path="cambiar-contrasena" element={<ChangePasswordPage />} />
+                <Route
+                  path="clientes"
+                  element={
+                    <ProtectedRoute requiredRole="admin">
+                      <ClientesManagementPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="aplicaciones"
+                  element={
+                    <ProtectedRoute requiredRole="admin">
+                      <AplicacionesManagementPage />
+                    </ProtectedRoute>
+                  }
+                />
 
                   {/* Catch-all DENTRO de MainLayout: redirige a /home si la ruta no existe */}
                   <Route path="*" element={<Navigate to="/home" replace />} />

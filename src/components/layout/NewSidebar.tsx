@@ -850,7 +850,7 @@ const NewSidebar: React.FC<SidebarProps> = ({ isCollapsed, toggleSidebar }) => {
       `}>
         {isVisuallyExpanded ? (
           <div className="font-bold text-lg text-gray-900 dark:text-white truncate">
-            Peruvian Sea Food
+            Fidesoft
           </div>
         ) : (
           <div className="font-bold text-sm text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
